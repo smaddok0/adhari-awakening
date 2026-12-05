@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101a29">
+<title>LUMA — Heart of the Grove: Awakening</title>
+<style>
+:root{--ink:#f5f7f3;--muted:#b9c9c4;--glass:rgba(14,27,39,.82);--line:#ffffff25;--mint:#9af2d1;--gold:#ffd98b;--pink:#ff9fca}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a29;color:var(--ink);font-family:Inter,ui-rounded,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+#shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#08111b88 100%)}
+.hud{position:absolute;inset:0;padding:clamp(9px,1.8vw,20px);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.brand{font-weight:1000;letter-spacing:.17em;font-size:clamp(11px,1.6vw,16px);text-shadow:0 2px 10px #000}.brand em{font-style:normal;color:var(--mint)}
+.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}.pill,.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 6px 24px #0003;border-radius:13px}
+.pill{padding:7px 10px;font-size:clamp(9px,1.15vw,12px);font-weight:850;white-space:nowrap}.pill b{color:var(--gold)}
+.quest{position:absolute;left:50%;top:clamp(55px,9vh,82px);transform:translateX(-50%);width:min(340px,42vw);text-align:center;background:#0d1b2bbd;border:1px solid #ffffff20;border-radius:13px;padding:7px 12px;backdrop-filter:blur(8px)}
+.quest strong{display:block;font-size:clamp(9px,1.15vw,12px);letter-spacing:.1em;color:var(--mint)}.quest span{font-size:clamp(9px,1.1vw,11px);color:#e0e9e4}
+.bottom{display:flex;justify-content:space-between;align-items:end;gap:8px}.hint{max-width:36vw;padding:8px 11px;border-radius:12px;background:#0d1b2bbd;border:1px solid var(--line);font-size:clamp(9px,1.1vw,11px);color:#e5eee9}
+.controls{display:flex;align-items:end;gap:7px;pointer-events:auto}.action{width:clamp(48px,7vw,65px);height:clamp(48px,7vw,65px);border-radius:18px;border:1px solid #ffffff55;background:linear-gradient(145deg,#304d60ed,#172c40f2);color:#fff;font-size:21px;font-weight:900;display:grid;place-items:center;box-shadow:0 7px 18px #0005;user-select:none}.action small{font-size:8px;letter-spacing:.08em;color:#c6d9d3;margin-top:-9px}.action:active{transform:scale(.94);filter:brightness(1.3)}#pulseBtn{border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff3c2,#ffce79 42%,#df8bb6);color:#513b54;width:clamp(58px,8vw,75px);height:clamp(58px,8vw,75px)}
+#menuBtn{font-size:17px}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:linear-gradient(120deg,#0c1929eF,#17283beF);backdrop-filter:blur(10px)}
+.card{width:min(560px,94vw);max-height:92vh;overflow:auto;padding:clamp(18px,4vw,32px);border-radius:25px;background:linear-gradient(145deg,#28475aF2,#172a3cf5);border:1px solid #ffffff35;box-shadow:0 25px 90px #0009;text-align:center}
+.logo{font-size:clamp(40px,8vw,70px);font-weight:1000;letter-spacing:.12em;line-height:1;color:#f2fff9;text-shadow:0 0 28px #8cf4d888}.sub{color:var(--mint);letter-spacing:.24em;font-size:10px;font-weight:900;margin:8px 0 14px}
+.card p{color:#d0ded9;font-size:13px;line-height:1.6}.start,.tab,.choice{border:1px solid #ffffff2c;border-radius:13px;padding:11px 16px;background:linear-gradient(100deg,#9af2d1,#e4f2a4);color:#17313a;font-weight:950;letter-spacing:.06em;cursor:pointer}.start{margin-top:10px}.secondary{background:#203d51;color:#e8f6f0;border:1px solid #ffffff38}.rowbtn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}
+#toast{position:absolute;z-index:3;top:25%;left:50%;transform:translate(-50%,-8px);padding:9px 14px;border-radius:13px;background:#152c40ed;border:1px solid #ffffff44;font-weight:900;font-size:12px;opacity:0;transition:.2s;pointer-events:none;text-align:center;max-width:85vw}#toast.show{opacity:1;transform:translate(-50%,0)}
+.menuCard{text-align:left}.menuCard h2{margin:0 0 5px;font-size:22px}.menuCard .lead{margin:0 0 14px;color:#bcd0c8;font-size:12px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tab{padding:8px 12px;font-size:11px}.tab.active{background:#a1f0d4}.list{display:grid;gap:8px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid #ffffff25;background:#11283a88;border-radius:13px}.item b{display:block;font-size:12px}.item small{display:block;color:#b8cbc3;font-size:10px;line-height:1.45;margin-top:3px}.item button{flex-shrink:0;padding:8px 10px;border-radius:10px;border:1px solid #ffffff30;background:#9af2d1;color:#18343b;font-weight:900;font-size:10px}.item button:disabled{opacity:.4}.bar{height:6px;background:#ffffff20;border-radius:9px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#91efd0,#f0e89a);width:0}
+#rotate{display:none;position:absolute;inset:0;z-index:8;background:#101a29;place-items:center;text-align:center;padding:25px;font-weight:800}
+@media(orientation:portrait) and (max-width:700px){#rotate{display:grid}.hud{opacity:.25}}
+@media(max-width:600px){.quest{width:43vw;top:58px}.pill{padding:6px 7px}.hint{max-width:34vw}.controls{gap:5px}}
+
+/* Distinct journal screens */
+.menuCard{width:min(760px,96vw);padding:clamp(16px,3vw,27px);background:linear-gradient(145deg,#1a3446f5,#102536f7)}
+.menuHead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff20;padding-bottom:12px}
+.menuHead h2{font-size:clamp(20px,3vw,28px);letter-spacing:.02em}
+.menuHead .eyebrow{font-size:9px;letter-spacing:.2em;color:#9af2d1;font-weight:900}
+.menuBody{min-height:250px;padding-top:12px}
+.heroPanel{border:1px solid #ffffff25;border-radius:18px;padding:18px;background:radial-gradient(circle at 90% 5%,#9af2d128,transparent 35%),linear-gradient(120deg,#315b62aa,#1b3548aa);margin-bottom:12px}
+.heroPanel .symbol{font-size:35px;filter:drop-shadow(0 0 12px #b7ffe8)}
+.heroPanel h3{margin:4px 0;font-size:20px}.heroPanel p{margin:4px 0;color:#c7d9d2;font-size:11px}
+.metricGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.metric{padding:12px 8px;text-align:center;background:#0c2234a8;border:1px solid #ffffff20;border-radius:14px}
+.metric strong{display:block;font-size:19px;color:#ffe6a5}.metric small{font-size:9px;color:#b9cbc4}
+.pageGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.featureCard{border:1px solid #ffffff24;border-radius:16px;padding:13px;background:linear-gradient(145deg,#244456cc,#102638dd);min-height:105px}
+.featureCard .ico{font-size:23px}.featureCard b{display:block;font-size:12px;margin:5px 0}.featureCard small{font-size:10px;color:#bfd0ca;line-height:1.45}
+.regionCard{position:relative;overflow:hidden;border-radius:16px;border:1px solid #ffffff2b;padding:13px;background:linear-gradient(120deg,#315e5b,#183849);min-height:116px}
+.regionCard.locked{filter:saturate(.45);opacity:.72}.regionCard h3{font-size:13px;margin:4px 0}.regionCard p{font-size:10px;color:#d0dfd8;margin:0 0 8px}.regionCard button,.upgradeCard button,.craftCard button{border:0;border-radius:10px;padding:8px 11px;background:#a4f0d5;color:#17333b;font-size:10px;font-weight:950}
+.regionCard button:disabled,.upgradeCard button:disabled,.craftCard button:disabled{opacity:.38}
+.upgradeCard,.craftCard{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(120deg,#1c3b4d,#112b3d);margin-bottom:8px}
+.upgradeCard .upIcon,.craftCard .upIcon{width:48px;height:48px;display:grid;place-items:center;flex-shrink:0;border-radius:14px;background:linear-gradient(145deg,#476e70,#263e58);font-size:24px}
+.upgradeCard .details,.craftCard .details{flex:1;min-width:0}.upgradeCard b,.craftCard b{font-size:12px}.upgradeCard small,.craftCard small{display:block;color:#bcd0c8;font-size:10px;line-height:1.45;margin-top:3px}
+.questCard{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid #ffffff22;border-radius:14px;background:#112b3d;margin-bottom:8px}
+.questIcon{font-size:22px}.questCard b{font-size:12px}.questCard small{display:block;color:#bfd0ca;font-size:10px;margin-top:4px;line-height:1.4}
+.questState{margin-left:auto;font-size:9px;color:#a5f0d3;font-weight:900;white-space:nowrap}
+.menuFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #ffffff20;padding-top:12px;margin-top:12px}
+.menuFoot .note{font-size:9px;color:#a9beb7}
+@media(max-width:560px){.metricGrid{grid-template-columns:repeat(2,1fr)}.pageGrid{grid-template-columns:1fr}.menuBody{min-height:200px}.regionCard{min-height:95px}}
+
+
+/* Runehold-inspired fantasy interface */
+:root{--ink:#f6e9c8;--muted:#c7b99b;--glass:rgba(24,22,38,.92);--line:#d7b66b66;--mint:#b7e6d1;--gold:#f1c66f;--pink:#dca0dc}
+.pill,.panel{border-radius:5px;background:linear-gradient(145deg,#282537ed,#171b2bed);border:1px solid #c99e536e;box-shadow:inset 0 0 0 2px #d7b66b16,0 5px 18px #0008}
+.brand{font-family:Georgia,serif;letter-spacing:.22em;color:#f2d9a1;text-shadow:0 2px 4px #000}
+.quest{border-radius:4px;background:linear-gradient(110deg,#211d32ee,#332443ed);border:1px solid #d5b16c99;box-shadow:0 0 0 3px #1a1725,0 0 24px #c58bdf33}
+.quest strong{color:#e8c477}
+.action{border-radius:8px;border:1px solid #e5bf75;background:linear-gradient(145deg,#59405e,#25253c);box-shadow:inset 0 0 0 2px #f3d28a22,0 6px 18px #0008}
+#pulseBtn{background:radial-gradient(circle at 35% 25%,#fff0c6,#d6a3d8 48%,#654b83);border:2px solid #f0d18c}
+.overlay{background:radial-gradient(ellipse at 50% 10%,#49345fdd,#151725f5 72%);backdrop-filter:blur(14px)}
+.card{border-radius:7px;background:linear-gradient(145deg,#2c2939f5,#191b2bf7);border:1px solid #d7b66b;box-shadow:inset 0 0 0 4px #d7b66b16,0 25px 90px #000b}
+.logo{font-family:Georgia,serif;letter-spacing:.2em;color:#f5dfad;text-shadow:0 0 22px #d6a4e077}
+.sub{color:#dfbb70}
+.start,.tab,.choice{border-radius:4px;background:linear-gradient(100deg,#e7c37b,#f4dfac);color:#33243a;border:1px solid #fff0c2;box-shadow:inset 0 0 0 2px #8a5c3c33;font-family:Georgia,serif}
+.secondary{background:linear-gradient(100deg,#56334f,#30283f);color:#f5e6c6;border:1px solid #c89d63}
+.menuCard h2{font-family:Georgia,serif;color:#f3d99d;letter-spacing:.08em}
+.menuCard .lead{color:#c5b7a1}
+.tab{background:#343247;color:#d9c9a7;border-color:#94734d}
+.tab.active{background:linear-gradient(100deg,#b85e69,#71394f);color:#fff0d4}
+.item,.metric,.regionCard,.talent,.recipe,.questCard{background:linear-gradient(140deg,#343144ed,#222435ed)!important;border:1px solid #c99e536e!important;border-radius:5px!important;box-shadow:inset 0 0 0 2px #e6c77a0d}
+.item button,.menuBody button{border-radius:4px!important;background:linear-gradient(100deg,#d8a85f,#f0d28e)!important;color:#35253a!important;border:1px solid #ffe4a7!important}
+#fullscreen{font-weight:900;min-width:62px}
+
+
+/* v4: engraved fantasy panels, parchment accents and clearer hierarchy */
+:root{--ink:#f5e9d0;--gold:#e9c477;--muted:#c8b99e}
+body{background:#171523}
+.pill,.panel{border-radius:5px;border:1px solid #b98c4f88;background:linear-gradient(145deg,rgba(35,30,43,.94),rgba(18,22,34,.96));box-shadow:inset 0 0 0 2px #f4d28b12,0 5px 20px #0008}
+.quest{background:linear-gradient(110deg,#241d32ed,#382b45ed);border:1px solid #d7b56c;box-shadow:0 0 0 3px #1b1725,0 0 24px #bd8cda33}
+.quest strong{color:#f0ce87}
+.card,.menuCard{border-radius:8px;border:1px solid #d5ae69;background:linear-gradient(145deg,#292536f7,#171b2bf7);box-shadow:inset 0 0 0 4px #d6b16b13,0 25px 90px #000b}
+.logo{font-family:Georgia,serif;letter-spacing:.2em;color:#f6e5c2;text-shadow:0 0 24px #d6a4e077}
+.sub,.menuHead .eyebrow{color:#e4bd72}
+.start,.tab,.choice{border-radius:4px;border:1px solid #f3d28d;background:linear-gradient(100deg,#9a5969,#633c59);color:#fff0d5;box-shadow:inset 0 0 0 2px #f3d28b1c,0 4px 12px #0006;font-family:Georgia,serif}
+.start.secondary{background:linear-gradient(100deg,#373247,#242638);color:#e8d9b9;border-color:#a88b61}
+.tab{background:linear-gradient(100deg,#343044,#242638);color:#cdbd9d}
+.tab.active{background:linear-gradient(100deg,#9d5966,#63394e);color:#fff0d5}
+.heroPanel{border-radius:5px;border:1px solid #c69e5d;background:radial-gradient(circle at 90% 5%,#b88ad12b,transparent 35%),linear-gradient(120deg,#3b3047,#222536)}
+.metric,.featureCard,.regionCard,.upgradeCard,.craftCard,.questCard{border-radius:5px!important;border-color:#b88d58aa!important;background:linear-gradient(145deg,#343142,#202333)!important;box-shadow:inset 0 0 0 2px #e6c77a0c,0 5px 12px #0004}
+.upgradeCard .upIcon,.craftCard .upIcon{border-radius:5px;background:linear-gradient(145deg,#75506e,#34334c);border:1px solid #cda66a}
+.menuHead{border-bottom:1px solid #c49a5c66}
+.menuFoot{border-top:1px solid #c49a5c66}
+.action{border-radius:8px;border:1px solid #e1bc75;background:linear-gradient(145deg,#58425d,#28263d);box-shadow:inset 0 0 0 2px #f3d28a20,0 6px 18px #0008}
+#pulseBtn{background:radial-gradient(circle at 35% 25%,#fff0c6,#d6a3d8 48%,#654b83);border:2px solid #f0d18c}
+#fullscreen,#sound{cursor:pointer;touch-action:manipulation}
+
+
+/* v5 visual pass: character/environment silhouettes and atmospheric presentation */
+#game{image-rendering:auto}
+#shade{background:radial-gradient(ellipse at center,transparent 35%,#07111b55 76%,#050914aa 100%)}
+.brand{font-family:Georgia,serif;letter-spacing:.18em;text-shadow:0 2px 12px #07131b}
+.pill,.quest{backdrop-filter:blur(9px);box-shadow:inset 0 1px #ffffff16,0 5px 18px #0006}
+.quest{border-left:3px solid #e5bd77}
+.hint{background:linear-gradient(90deg,#101b2dcc,#18273ac9);border:1px solid #d2b06b55;border-radius:5px;padding:8px 12px}
+.action{transition:transform .14s ease,filter .14s ease;filter:drop-shadow(0 4px 7px #0008)}
+.action:active{transform:translateY(2px) scale(.96);filter:brightness(1.2)}
+.overlay{background:radial-gradient(ellipse at 50% 20%,#56416dcc,#121522f5 78%);backdrop-filter:blur(16px)}
+.card{border:1px solid #e1bd79;background:linear-gradient(145deg,#302a3a,#191d2c);box-shadow:inset 0 0 0 3px #f2d38c13,0 24px 100px #000c}
+
+
+.resourceStrip{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;border:1px solid #c69e5d88;border-radius:6px;background:linear-gradient(100deg,#161b2beF,#30263b);box-shadow:inset 0 0 0 2px #f3d28b10}
+.resourceStrip span{display:flex;align-items:center;gap:5px;min-width:70px;color:#f4d99e;font-size:13px}
+.resourceStrip span b{font-size:15px;color:#fff1d4;font-variant-numeric:tabular-nums}
+.resourceStrip span small{font-size:8px;letter-spacing:.12em;color:#b8a88d}
+.resourceStrip span:last-child{margin-left:auto}
+@media(max-width:700px){.resourceStrip{gap:5px;padding:6px}.resourceStrip span{min-width:58px;font-size:11px}.resourceStrip span small{font-size:7px}}
+.menuBody .craftCard button,.menuBody .questCard button{min-width:65px}
+.menuBody button:disabled{opacity:.42;filter:grayscale(.7)}
+
+
+/* v7: environmental material pass */
+#game{image-rendering:auto}
+#shade{background:radial-gradient(ellipse at 50% 44%,transparent 24%,#06121a22 65%,#030811a8 100%)}
+#gameWrap{background:#101a20;box-shadow:inset 0 0 90px #02070c}
+
+
+.progressTrack{height:6px;background:#0d1220;border:1px solid #b89b6844;border-radius:9px;overflow:hidden;margin:7px 0 3px}
+.progressTrack i{display:block;height:100%;background:linear-gradient(90deg,#77b99a,#e6ce91);border-radius:9px;box-shadow:0 0 10px #a8e6c477}
+.sectionTitle{padding:8px 3px;color:#f1d9a6}.sectionTitle small{display:block;color:#b8ad9c;font-size:11px;margin-top:4px}
+.menuBody .questCard button{border:1px solid #d6b675;background:#312b3a;color:#f5dfa9;border-radius:4px;padding:7px 10px;font-size:10px;letter-spacing:.08em}
+.menuBody .questCard button:disabled{color:#9ed8b8;border-color:#69977c;background:#1d342e;opacity:1}
+
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><div id="shade"></div>
+<div id="rotate">↻<br><br>Putar perangkat ke mode landscape untuk menjelajahi Grove.</div>
+<div class="hud" id="hud">
+ <div class="top"><div class="brand">✦ <em>LUMA</em> / AWAKENING</div><div class="stats">
+  <div class="pill" id="hp">♥ ♥ ♥</div><div class="pill">✧ <b id="essence">0</b></div><div class="pill">✿ <b id="petals">0</b></div><div class="pill">◈ <b id="crystal">0</b></div><div class="pill">▧ <b id="wood">0</b></div><button class="pill" id="fullscreen" style="color:#e9fff6;cursor:pointer">⛶ FULL</button><div class="pill" id="sound" style="cursor:pointer">♫ ON</div>
+ </div></div>
+ <div class="quest"><strong id="regionName">THE WHISPERING GROVE</strong><span id="questText">Temukan cahaya yang hilang</span><div class="bar"><i id="questBar"></i></div></div>
+ <div class="bottom"><div class="hint" id="hint">Jelajahi, kumpulkan bahan, dan pulihkan altar.</div><div class="controls">
+  <button class="action" id="menuBtn">☰<small>JOURNAL</small></button><button class="action" id="dashBtn">➤<small>DASH</small></button><button class="action" id="pulseBtn">✦<small>PULSE</small></button>
+ </div></div>
+</div>
+<div id="toast"></div>
+<div class="overlay" id="intro"><div class="card"><div class="logo">LUMA</div><div class="sub">HEART OF THE GROVE · AWAKENING</div>
+<p>Hutan kuno kehilangan cahayanya. Kali ini, perjalananmu baru dimulai: jelajahi empat wilayah, temukan para wisp, kumpulkan bahan, buat peningkatan, bantu penghuni hutan, dan bangunkan kembali Heart of the Grove.</p>
+<p><b>Kontrol:</b> WASD / tombol panah atau sentuh dan geser layar untuk bergerak. Dash untuk menghindar, Pulse untuk menenangkan shadow. Tekan ☰ untuk membuka jurnal, upgrade, dan peta.</p>
+<div class="rowbtn"><button class="start" id="start">MULAI PETUALANGAN ✦</button><button class="start secondary" id="continue">LANJUTKAN SAVE</button></div><p class="note">Progress tersimpan otomatis di perangkat ini · Mainkan dalam landscape</p></div></div>
+<div class="overlay hidden" id="menu"><div class="card menuCard"><h2 id="menuTitle">Journal</h2><p class="lead" id="menuLead">Catatan perjalananmu di Grove.</p><div class="resourceStrip" id="resourceStrip"></div><div class="tabs">
+<button class="tab active" data-tab="journal">Journal</button><button class="tab" data-tab="map">World</button><button class="tab" data-tab="upgrade">Upgrade</button><button class="tab" data-tab="craft">Craft</button><button class="tab" data-tab="shop">Shop</button><button class="tab" data-tab="quest">Quest</button><button class="tab" data-tab="campaign">Campaign</button></div><div class="list" id="menuContent"></div>
+<div class="rowbtn"><button class="start secondary" id="closeMenu">KEMBALI KE GAME</button><button class="start secondary" id="saveBtn">SIMPAN</button></div></div></div>
+<div class="overlay hidden" id="ending"><div class="card"><div class="logo">✦</div><div class="sub">THE GROVE REMEMBERS</div><p>Heart of the Grove kembali bersinar. Namun hutan masih menyimpan rahasia, tantangan, dan banyak hal untuk ditemukan. Petualanganmu belum harus berakhir.</p><button class="start" id="keepGoing">LANJUT JELAJAHI</button></div></div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,DPR=1,active=false,muted=false,audio=null,last=0,time=0,shake=0,toastT=0,tab='journal';
+const WORLD={w:2500,h:1750},keys={},particles=[],flowers=[],trees=[],wisps=[],shadows=[],resources=[],npcs=[],portals=[];
+const regions=[
+ {name:'WHISPERING GROVE',subtitle:'The beginning',x:0,y:0,color:['#1b4650','#286052'],need:0,desc:'Padang hijau tempat cahaya pertama bersembunyi.'},
+ {name:'MOONLIT MARSH',subtitle:'The drowned garden',x:1,y:0,color:['#243d58','#3d5570'],need:5,desc:'Rawa biru dengan bunga bulan dan kristal.'},
+ {name:'EMBER HOLLOW',subtitle:'The sleeping warmth',x:0,y:1,color:['#583d43','#765344'],need:10,desc:'Lembah hangat yang dipenuhi akar bara.'},
+ {name:'STARFALL RIDGE',subtitle:'Where wishes sleep',x:1,y:1,color:['#343657','#55517b'],need:15,desc:'Punggung bukit tempat serpihan bintang jatuh.'}
+];
+const player={x:330,y:330,vx:0,vy:0,r:14,hp:5,maxHp:5,face:0,dash:0,dashCd:0,pulse:0,pulseCd:0,inv:0,speed:205,level:1,xp:0};
+const data={region:0,essence:0,petals:0,crystal:0,wood:0,hearts:0,level:1,xp:0,upgrades:{speed:0,pulse:0,heart:0,lantern:0},crafted:{potion:0,ward:0},quests:{gather:false,altar:false,help:false},npcsHelped:0,altar:[false,false,false,false],wisps:[0,0,0,0],bosses:[false,false,false,false],playtime:0,shadowsBanished:0,banishedByRegion:[0,0,0,0],bountyClaimed:[false,false,false,false],resourcesGathered:0,focus:'story'};
+const rand=(a,b)=>a+Math.random()*(b-a),randSeed=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const $=id=>document.getElementById(id);
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+function sound(f=440,d=.1,type='sine',vol=.025){if(muted)return;try{audio ||= new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+
+
+let musicTimer=null,musicStep=0;
+const groveMelody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+const groveBass=[130.81,130.81,146.83,146.83,110,110,123.47,123.47];
+function startAmbient(){
+ if(muted||(!window.AudioContext&&!window.webkitAudioContext)||musicTimer)return;
+ try{
+  audio ||= new(window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume();
+  musicStep=0;
+  // Soft repeating melody and bass, generated locally; no external audio files.
+  musicTimer=setInterval(()=>{
+   if(muted||!audio)return;
+   const n=musicStep%groveMelody.length;
+   sound(groveMelody[n],1.05,'sine',.012);
+   if(musicStep%4===0)sound(groveBass[(musicStep/2|0)%groveBass.length],1.7,'triangle',.018);
+   if(musicStep%8===0)sound(groveMelody[(n+4)%groveMelody.length]*2,1.4,'sine',.004);
+   musicStep++;
+  },560);
+ }catch(e){}
+}
+function stopAmbient(){
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+}
+
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');toastT=1.7}
+function burst(x,y,color,n=16){for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),s=rand(35,180);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.35,.9),max:.9,size:rand(2,5),color})}}
+function worldSpot(rx,ry){return{x:rand(rx*1250+100,rx*1250+1150),y:rand(ry*875+100,ry*875+775)}}
+function regionOf(x,y){return (x>=1250?1:0)+(y>=875?2:0)}
+function spawnWorld(){
+ flowers.length=trees.length=wisps.length=shadows.length=resources.length=npcs.length=portals.length=0;
+ for(let i=0;i<470;i++)flowers.push({x:rand(25,WORLD.w-25),y:rand(25,WORLD.h-25),r:rand(1,3),h:rand(90,170),phase:rand(0,7)});
+ for(let i=0;i<145;i++)trees.push({x:rand(20,WORLD.w-20),y:rand(20,WORLD.h-20),r:rand(19,39),phase:rand(0,7),region:0});
+ for(let r=0;r<4;r++){
+  const rx=r%2,ry=Math.floor(r/2);
+  for(let i=0;i<7;i++){const p=worldSpot(rx,ry);wisps.push({x:p.x,y:p.y,r:10,phase:rand(0,7),region:r,got:i<data.wisps[r]})}
+  for(let i=0;i<18;i++){const p=worldSpot(rx,ry);resources.push({...p,type:['petal','wood','crystal'][Math.floor(rand(0,3))],phase:rand(0,7),taken:false,region:r})}
+  for(let i=0;i<4;i++){const p=worldSpot(rx,ry);shadows.push({...p,r:14,phase:rand(0,7),stun:0,defeated:false,respawn:0,speed:rand(25,42)+r*4,region:r})}
+  npcs.push({x:rx*1250+rand(300,950),y:ry*875+rand(250,620),region:r,phase:rand(0,7),helped:data.npcsHelped>r});
+  portals.push({x:rx*1250+1100,y:ry*875+750,region:r});
+ }
+}
+function currentRegion(){return regionOf(player.x,player.y)}
+function regionUnlocked(r){return r===0||data.wisps.reduce((a,b)=>a+b,0)>=regions[r].need}
+function saveSilent(){try{localStorage.setItem('luma_grove_save_v2',JSON.stringify({data,player:{x:player.x,y:player.y,hp:player.hp},active:true}))}catch(e){}}
+function save(){try{localStorage.setItem('luma_grove_save_v2',JSON.stringify({data,player:{x:player.x,y:player.y,hp:player.hp},active:true})) ;toast('Progress tersimpan ✓')}catch(e){toast('Save tidak tersedia di browser ini')}}
+function load(){try{const s=JSON.parse(localStorage.getItem('luma_grove_save_v2')||'null');if(!s)return false;Object.assign(data,s.data||{});data.banishedByRegion=data.banishedByRegion||[0,0,0,0];data.bountyClaimed=data.bountyClaimed||[false,false,false,false];data.shadowsBanished=data.shadowsBanished||0;data.resourcesGathered=data.resourcesGathered||0;data.focus=data.focus||'story';if(s.player){player.x=s.player.x||330;player.y=s.player.y||330;player.hp=s.player.hp||player.maxHp}return true}catch(e){return false}}
+function updateHud(){
+ $('hp').textContent='♥ '.repeat(player.hp).trim()||'♡';$('essence').textContent=data.essence;$('petals').textContent=data.petals;$('crystal').textContent=data.crystal;$('wood').textContent=data.wood;
+ const r=currentRegion(),count=data.wisps[r]||0;$('regionName').textContent=regions[r].name;const focusNames={story:'Restore the four altars',wisps:'Find forgotten wisps',friends:'Help forest folk',hunts:'Banish the Shadows',altars:'Restore the four altars'};
+ $('questText').textContent=`${focusNames[data.focus]||'Restore the four altars'} · ${count}/7 wisps here`;$('questBar').style.width=(count/7*100)+'%';
+}
+function setup(fresh=false){if(fresh){Object.assign(data,{region:0,essence:0,petals:0,crystal:0,wood:0,hearts:0,level:1,xp:0,upgrades:{speed:0,pulse:0,heart:0,lantern:0},crafted:{potion:0,ward:0},quests:{gather:false,altar:false,help:false},npcsHelped:0,altar:[false,false,false,false],wisps:[0,0,0,0],bosses:[false,false,false,false],playtime:0,shadowsBanished:0,banishedByRegion:[0,0,0,0],bountyClaimed:[false,false,false,false],resourcesGathered:0,focus:'story'});player.x=330;player.y=330;player.hp=5;player.maxHp=5;player.speed=205}
+ spawnWorld();player.x=clamp(player.x,30,WORLD.w-30);player.y=clamp(player.y,30,WORLD.h-30);updateHud()}
+function moveInput(){let x=0,y=0;if(keys.ArrowLeft||keys.a||keys.A)x--;if(keys.ArrowRight||keys.d||keys.D)x++;if(keys.ArrowUp||keys.w||keys.W)y--;if(keys.ArrowDown||keys.s||keys.S)y++;if(joy){x+=joy.x;y+=joy.y}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
+let joy=null;
+function dash(){if(!active||player.dashCd>0)return;let {x,y}=moveInput();if(!x&&!y){x=Math.cos(player.face);y=Math.sin(player.face)}const m=Math.hypot(x,y)||1;player.vx=x/m*620;player.vy=y/m*620;player.dash=.2;player.dashCd=1.1;player.inv=.45;burst(player.x,player.y,'#9fffe2',12);sound(230,.12,'sawtooth')}
+function pulse(){if(!active||player.pulseCd>0)return;player.pulse=.5;player.pulseCd=Math.max(1.4,3-data.upgrades.pulse*.35);shake=4;burst(player.x,player.y,'#ffe89b',28);sound(520,.22);for(const e of shadows){
+  if(e.region!==currentRegion()||e.defeated)continue;
+  const d=dist(player,e);
+  if(d<105&&e.stun>0){
+   e.defeated=true;e.respawn=18;data.shadowsBanished++;data.banishedByRegion[e.region]=(data.banishedByRegion[e.region]||0)+1;
+   data.essence+=3;addXp(18);burst(e.x,e.y,'#d6a8ff',30);sound(820,.18,'sine');
+   if(Math.random()<.42){const type=['petal','wood','crystal'][Math.floor(Math.random()*3)];if(type==='petal')data.petals++;else if(type==='wood')data.wood++;else data.crystal++;toast(`Shadow banished · +3 Essence & ${type}`)}
+   else toast('Shadow banished · +3 Essence');
+   updateHud();
+  }else if(d<155+data.upgrades.pulse*20){e.stun=3.5;burst(e.x,e.y,'#c9a5ff',10)}
+ }}
+function addXp(n){data.xp+=n;const need=data.level*45;if(data.xp>=need){data.xp-=need;data.level++;player.maxHp=Math.min(8,player.maxHp+1);player.hp=player.maxHp;toast(`LEVEL UP! Level ${data.level} · Heart +1`);sound(780,.35)}}
+function collect(w){w.got=true;data.wisps[w.region]++;data.essence+=2;addXp(20);burst(w.x,w.y,'#b8ffe8',26);sound(660,.12);sound(880,.2);toast('Wisp ditemukan · +2 Essence');updateHud();if(data.wisps.reduce((a,b)=>a+b,0)===28)toast('Semua wisp telah ditemukan!')}
+function interact(){if(!active)return;const r=currentRegion();
+ const npc=npcs.find(n=>n.region===r&&!n.helped&&dist(player,n)<85);
+ if(npc){if(data.petals>=3&&data.wood>=2){data.petals-=3;data.wood-=2;npc.helped=true;data.npcsHelped++;data.essence+=8;addXp(35);data.quests.help=true;toast('Penghuni hutan terbantu! +8 Essence')}else toast('Butuh 3 Petal dan 2 Wood untuk membantu.');updateHud();return}
+ const altar={x:(r%2)*1250+625,y:Math.floor(r/2)*875+430};
+ if(dist(player,altar)<95){if(!data.altar[r]){if(data.essence>=10&&data.crystal>=3){data.essence-=10;data.crystal-=3;data.altar[r]=true;addXp(70);toast('ALTAR DIPULIHKAN · Wilayah bersinar!');burst(altar.x,altar.y,'#ffe69b',60);sound(740,.5)}else toast('Altar butuh 10 Essence dan 3 Crystal.')}else toast('Altar ini sudah bersinar.');updateHud();return}
+ const portal=portals.find(p=>p.region===r&&dist(player,p)<85);
+ if(portal){const next=(r+1)%4;if(regionUnlocked(next)){player.x=(next%2)*1250+160;player.y=Math.floor(next/2)*875+160;toast(`Memasuki ${regions[next].name}`);updateHud()}else toast(`Kumpulkan ${regions[next].need} wisp untuk membuka wilayah berikutnya.`);return}
+ toast('Dekati altar atau penghuni hutan lalu tekan E.')}
+function update(dt){
+ time+=dt;data.playtime+=dt;if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('show')}
+ player.dashCd=Math.max(0,player.dashCd-dt);player.pulseCd=Math.max(0,player.pulseCd-dt);player.pulse=Math.max(0,player.pulse-dt);player.inv=Math.max(0,player.inv-dt);
+ const input=moveInput();
+ if(player.dash>0){player.dash-=dt;player.x+=player.vx*dt;player.y+=player.vy*dt}
+ else{const tx=input.x*player.speed,ty=input.y*player.speed;player.vx+=(tx-player.vx)*Math.min(1,dt*11);player.vy+=(ty-player.vy)*Math.min(1,dt*11);player.x+=player.vx*dt;player.y+=player.vy*dt}
+ if(Math.hypot(input.x,input.y)>.1)player.face=Math.atan2(input.y,input.x);
+ player.x=clamp(player.x,20,WORLD.w-20);player.y=clamp(player.y,20,WORLD.h-20);
+ for(const w of wisps)if(!w.got&&dist(player,w)<28)collect(w);
+ for(const p of resources)if(!p.taken&&dist(player,p)<25){p.taken=true;if(p.type==='petal')data.petals++;if(p.type==='wood')data.wood++;if(p.type==='crystal')data.crystal++;data.resourcesGathered++;addXp(4);sound(360,.06);updateHud()}
+ for(const e of shadows){if(e.defeated){e.respawn-=dt;if(e.respawn<=0){e.defeated=false;e.stun=0;const p=worldSpot(e.region%2,Math.floor(e.region/2));e.x=p.x;e.y=p.y}continue}if(e.stun>0){e.stun-=dt;continue}if(e.region!==currentRegion())continue;const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;if(d<330){e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt}if(d<player.r+e.r+1&&player.inv<=0){if(data.crafted.ward>0){data.crafted.ward--;player.inv=2.2;toast('Grove Ward menyerap serangan!');burst(player.x,player.y,'#9de9d5',20);updateHud();continue}player.hp--;player.inv=1.25;shake=9;burst(player.x,player.y,'#ff9fca',15);sound(130,.2,'square');updateHud();if(player.hp<=0){player.hp=player.maxHp;player.x=(currentRegion()%2)*1250+160;player.y=Math.floor(currentRegion()/2)*875+160;data.essence=Math.max(0,data.essence-3);toast('Cahaya memulihkanmu. Kehilangan 3 Essence.');updateHud()}}}
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.08,dt);p.vy*=Math.pow(.08,dt);p.life-=dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
+ shake=Math.max(0,shake-dt*20);if(Math.floor(time)%12===0&&Math.floor(time*2)%24===0)updateHud();
+}
+function circle(x,y,r,color,blur=0){ctx.save();ctx.shadowColor=color;ctx.shadowBlur=blur;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}
+
+function leafCluster(x,y,scale,hue,phase=0){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ const colors=hue===0?['#477d59','#2f624d','#1b493e','#80a879']:hue===1?['#557e91','#315c72','#23475f','#91b7c4']:hue===2?['#9b624b','#74463f','#50333b','#d09a69']:['#716a9b','#4b4777','#35365f','#b2a0d1'];
+ for(let i=0;i<9;i++){
+  const a=i*Math.PI*2/9+phase,rx=Math.cos(a)*13,ry=Math.sin(a)*8;
+  ctx.fillStyle=colors[i%3];ctx.beginPath();ctx.ellipse(rx,ry,10,7,a,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=colors[3]+'55';ctx.beginPath();ctx.ellipse(rx-2,ry-2,4,2,a,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+
+function drawDetailedTree(t,camX,camY){
+ const r=(t.x>=1250?1:0)+(t.y>=875?2:0), sway=Math.sin(time*.42+t.phase)*1.15, size=t.r;
+ const bark=[['#76533d','#3c302b','#b98a5b'],['#536e70','#293f47','#9ab4a8'],['#86533d','#422c2b','#d69a62'],['#63557f','#302c4d','#b4a0d0']][r];
+ const leaf=[['#6f9d67','#477b55','#285b46','#173d36'],['#83a9ae','#527f89','#315e70','#203e51'],['#c18a55','#98603f','#68443a','#3d3034'],['#a69aca','#776da0','#514d7d','#343653']][r];
+ ctx.save();ctx.translate(t.x+sway,t.y);
+ // Deep contact shadow and mossy root mound.
+ ctx.fillStyle='#06141aaa';ctx.beginPath();ctx.ellipse(4,13,size*1.28,size*.48,-.04,0,Math.PI*2);ctx.fill();
+ const mound=ctx.createRadialGradient(-3,2,2,0,8,size*1.25);mound.addColorStop(0,leaf[1]+'99');mound.addColorStop(1,'#071c20');ctx.fillStyle=mound;ctx.beginPath();ctx.ellipse(0,8,size*1.18,size*.42,0,0,Math.PI*2);ctx.fill();
+ // Tapered trunk silhouette.
+ ctx.fillStyle=bark[1];ctx.beginPath();ctx.moveTo(-size*.22,13);ctx.quadraticCurveTo(-size*.13,-size*.25,-size*.16,-size*.83);ctx.quadraticCurveTo(0,-size*1.03,size*.15,-size*.82);ctx.quadraticCurveTo(size*.13,-size*.24,size*.28,13);ctx.closePath();ctx.fill();
+ // Broad roots with individual ridges.
+ for(let k=-2;k<=2;k++){
+  ctx.strokeStyle=k%2?bark[0]:bark[1];ctx.lineWidth=3+size*.035;
+  ctx.beginPath();ctx.moveTo(0,4);ctx.bezierCurveTo(k*size*.12,9,k*size*.42,11,k*size*.68,17+Math.abs(k)*1.2);ctx.stroke();
+  ctx.strokeStyle=bark[2]+'88';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(k*size*.08,6);ctx.quadraticCurveTo(k*size*.34,12,k*size*.58,15);ctx.stroke();
+ }
+ // Bark ridges, knots and vertical cracks follow the trunk.
+ for(let k=0;k<8;k++){
+  const x=(k-3.5)*size*.045, top=-size*(.74+((k*7)%4)*.045), bottom=size*.18;
+  ctx.strokeStyle=k%3===0?bark[2]+'aa':bark[1]+'bb';ctx.lineWidth=k%3===0?2:1.2;
+  ctx.beginPath();ctx.moveTo(x,top);ctx.bezierCurveTo(x-size*.04,-size*.35,x+size*.05,-size*.12,x+((k%2)?1:-1)*size*.035,bottom);ctx.stroke();
+ }
+ for(let k=0;k<3;k++){const x=(k-1)*size*.07,y=-size*(.27+k*.16);ctx.fillStyle='#241f20aa';ctx.beginPath();ctx.ellipse(x,y,2.5,4,.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle=bark[2]+'88';ctx.lineWidth=1;ctx.stroke()}
+ // Main crown silhouette gives the canopy an irregular, non-circular outline.
+ ctx.fillStyle=leaf[3];ctx.beginPath();
+ ctx.moveTo(-size*.95,-size*.48);ctx.quadraticCurveTo(-size*1.22,-size*.92,-size*.67,-size*1.08);
+ ctx.quadraticCurveTo(-size*.48,-size*1.42,-size*.13,-size*1.2);
+ ctx.quadraticCurveTo(size*.18,-size*1.48,size*.42,-size*1.17);
+ ctx.quadraticCurveTo(size*1.12,-size*1.2,size*.99,-size*.62);
+ ctx.quadraticCurveTo(size*1.17,-size*.15,size*.56,-size*.22);
+ ctx.quadraticCurveTo(0,-size*.05,-size*.55,-size*.2);
+ ctx.quadraticCurveTo(-size*1.13,-size*.12,-size*.95,-size*.48);ctx.fill();
+ // Individual overlapping leaf fans and scalloped leaf tips.
+ for(let q=0;q<7;q++){
+  const a=q*Math.PI*2/7,ox=Math.cos(a)*size*.48,oy=-size*.78+Math.sin(a)*size*.28;
+  const g=ctx.createRadialGradient(ox-size*.1,oy-size*.1,1,ox,oy,size*.48);
+  g.addColorStop(0,leaf[0]);g.addColorStop(.55,leaf[1]);g.addColorStop(1,leaf[2]);
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(ox,oy,size*.43,size*.31,a*.28,0,Math.PI*2);ctx.fill();
+  // Leaf veins and serrated tips.
+  ctx.strokeStyle=leaf[0]+'88';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(ox-size*.23,oy);ctx.quadraticCurveTo(ox,oy-size*.05,ox+size*.24,oy-size*.02);ctx.stroke();
+  for(let n=0;n<5;n++){
+   const lx=ox+(n-2)*size*.075,ly=oy+(n%2?1:-1)*size*.18;
+   ctx.fillStyle=n%2?leaf[0]:leaf[1];ctx.beginPath();ctx.ellipse(lx,ly,size*.105,size*.055,(n-2)*.22,0,Math.PI*2);ctx.fill();
+  }
+ }
+ // Sunlit flecks on the upper canopy, with subtle shade pockets.
+ for(let k=0;k<14;k++){
+  const a=k*2.399,rad=size*(.15+(k%4)*.13),x=Math.cos(a)*rad,y=-size*.82+Math.sin(a)*rad*.55;
+  ctx.fillStyle=k%3===0?leaf[0]+'bb':leaf[1]+'88';ctx.beginPath();ctx.ellipse(x,y,2.3+(k%3),1.4+(k%2),a,0,Math.PI*2);ctx.fill();
+ }
+ // Moss, tiny fungi and hanging vines.
+ ctx.strokeStyle=leaf[0]+'bb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-size*.18,4);ctx.quadraticCurveTo(-size*.05,-size*.05,size*.08,-size*.16);ctx.stroke();
+ if(t.phase>3.5){ctx.strokeStyle='#a5c78a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(size*.25,-size*.45);ctx.quadraticCurveTo(size*.55,0,size*.32,size*.28);ctx.stroke();circle(size*.32,size*.28,2.2,'#f1c4d8',4)}
+ ctx.restore();
+}
+function drawTexturedFloor(){
+ // Soft elevation patches, leaf litter, tiny stones and broken grass tufts.
+ for(let i=0;i<170;i++){
+  const r=i%4,ox=(r%2)*1250,oy=Math.floor(r/2)*875;
+  const x=ox+randSeed(i*37+121)*1240+5,y=oy+randSeed(i*61+77)*860+5;
+  const v=randSeed(i*17+5),sz=5+v*15;
+  ctx.save();ctx.translate(x,y);ctx.rotate(v*6.28);
+  ctx.fillStyle=r===1?'#9bc2c11a':r===2?'#d29a6c18':'#c5d7a51b';
+  ctx.beginPath();ctx.ellipse(0,0,sz*1.6,sz*.65,v,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=r===1?'#c0d7cf22':'#d5c49b20';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-sz*.8,0);ctx.quadraticCurveTo(0,-sz*.3,sz,sz*.12);ctx.stroke();
+  ctx.restore();
+ }
+ // Distinct grass clumps, with blades bending in the breeze.
+ for(let i=0;i<105;i++){
+  const r=i%4,ox=(r%2)*1250,oy=Math.floor(r/2)*875;
+  const x=ox+randSeed(i*23+9)*1230+10,y=oy+randSeed(i*41+13)*850+10;
+  const sway=Math.sin(time*1.2+i)*2.3,scale=.65+randSeed(i*11+4)*.8;
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.fillStyle='#081b1b55';ctx.beginPath();ctx.ellipse(0,3,8,3,0,0,Math.PI*2);ctx.fill();
+  for(let b=0;b<7;b++){
+   const side=b-3;ctx.strokeStyle=['#315f42','#477b50','#65905a','#8ba96a'][b%4];
+   ctx.lineWidth=1.5+(b%3)*.35;ctx.beginPath();ctx.moveTo(0,2);
+   ctx.quadraticCurveTo(side*2+sway*.25,-4,side*3.1+sway,-8-(b%3)*2.5);ctx.stroke();
+  }
+  ctx.restore();
+ }
+ // Pebble clusters give the ground scale and material variation.
+ for(let i=0;i<92;i++){
+  const r=i%4,ox=(r%2)*1250,oy=Math.floor(r/2)*875;
+  const x=ox+randSeed(i*19+55)*1230+10,y=oy+randSeed(i*29+81)*850+10;
+  const v=randSeed(i*7+3),sz=2+v*4;
+  ctx.fillStyle='#172d31aa';ctx.beginPath();ctx.ellipse(x+1,y+2,sz*1.5,sz*.75,v,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=r===1?'#8fa6a0aa':r===2?'#a47a62aa':'#b0a58baa';ctx.beginPath();ctx.ellipse(x,y,sz*1.3,sz*.7,v,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#e2d4b455';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-sz*.5,y-sz*.15);ctx.lineTo(x+sz*.35,y-sz*.3);ctx.stroke();
+ }
+}
+function drawHero(){
+ const moving=Math.hypot(player.vx,player.vy)>18, step=moving?Math.sin(time*13):Math.sin(time*2)*.12;
+ const bob=moving?Math.abs(Math.sin(time*13))*1.5:Math.sin(time*2)*.8;
+ ctx.save();ctx.translate(player.x,player.y+bob);
+ if(player.inv>0&&Math.floor(time*18)%2===0)ctx.globalAlpha=.38;
+ // cast shadow, lantern aura and cloak silhouette
+ ctx.fillStyle='#07131d99';ctx.beginPath();ctx.ellipse(2,13,17,7,0,0,Math.PI*2);ctx.fill();
+ const aura=ctx.createRadialGradient(9,-5,2,9,-5,58);aura.addColorStop(0,'#ffe7a655');aura.addColorStop(1,'#ffe7a600');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(9,-5,58,0,Math.PI*2);ctx.fill();
+ // boots and animated legs
+ ctx.strokeStyle='#29283f';ctx.lineWidth=5;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-6+step*3,17);ctx.moveTo(4,8);ctx.lineTo(6-step*3,17);ctx.stroke();
+ ctx.fillStyle='#b88b68';ctx.beginPath();ctx.ellipse(-7+step*3,18,4,2.5,-.15,0,Math.PI*2);ctx.ellipse(7-step*3,18,4,2.5,.15,0,Math.PI*2);ctx.fill();
+ // cloak with shaded folds
+ const cloak=ctx.createLinearGradient(-12,0,13,15);cloak.addColorStop(0,'#315b76');cloak.addColorStop(.55,'#28618a');cloak.addColorStop(1,'#182d55');
+ ctx.fillStyle=cloak;ctx.beginPath();ctx.moveTo(-8,-3);ctx.quadraticCurveTo(-17,7,-12,17);ctx.quadraticCurveTo(0,22,13,16);ctx.quadraticCurveTo(15,4,7,-4);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#8fc4c2';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-7,2);ctx.quadraticCurveTo(-2,10,-5,16);ctx.moveTo(5,0);ctx.quadraticCurveTo(2,9,7,16);ctx.stroke();
+ // shoulders, arms and gloves
+ ctx.strokeStyle='#d8b28b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-7,-1);ctx.lineTo(-12,6+step*1.5);ctx.moveTo(7,-1);ctx.lineTo(11,5-step*1.5);ctx.stroke();
+ ctx.fillStyle='#b88c6c';ctx.beginPath();ctx.arc(-12,7+step*1.5,2.8,0,Math.PI*2);ctx.arc(11,6-step*1.5,2.8,0,Math.PI*2);ctx.fill();
+ // face, hair and hood rim
+ ctx.fillStyle='#e8c7a5';ctx.beginPath();ctx.ellipse(0,-8,8.3,9.5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#332b4a';ctx.beginPath();ctx.arc(0,-11,9,Math.PI,Math.PI*2);ctx.quadraticCurveTo(12,-12,8,-3);ctx.quadraticCurveTo(5,-8,0,-7);ctx.quadraticCurveTo(-6,-6,-8,-2);ctx.fill();
+ ctx.fillStyle='#d9b48d';ctx.beginPath();ctx.arc(-8,-7,2.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#29344a';ctx.beginPath();ctx.ellipse(-3,-7,1.1,1.7,0,0,Math.PI*2);ctx.ellipse(3,-7,1.1,1.7,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#a96f71';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-1,-2);ctx.quadraticCurveTo(0,-1,2,-2);ctx.stroke();
+ // leather collar and clasp
+ ctx.fillStyle='#d7b06e';ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(0,4);ctx.lineTo(5,0);ctx.lineTo(0,2);ctx.fill();circle(0,3,1.8,'#fff0b6',4);
+ // lantern staff, angled toward facing direction
+ const fx=Math.cos(player.face),fy=Math.sin(player.face);
+ ctx.save();ctx.translate(8+fx*2,1+fy*2);ctx.rotate(-.55+player.face*.18);
+ ctx.strokeStyle='#8b6046';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(4,-19);ctx.stroke();
+ ctx.strokeStyle='#e5bd76';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(1,-3);ctx.lineTo(4,-18);ctx.stroke();
+ circle(4,-21,4,'#ffe9a1',13);circle(4,-21,1.8,'#fff9d7',5);
+ ctx.restore();
+ // trailing scarf
+ ctx.strokeStyle='#e6a4bf';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6,2);ctx.quadraticCurveTo(-17,7+Math.sin(time*5)*3,-20,14+Math.sin(time*5)*4);ctx.stroke();
+ ctx.restore();
+}
+function drawShadowMonster(e){
+ const bob=Math.sin(time*3+e.phase)*3,alert=e.stun<=0;
+ ctx.save();ctx.translate(e.x,e.y+bob);
+ if(e.stun>0){ctx.globalAlpha=.55+.4*Math.sin(time*15);circle(0,0,26,'#c8aaff55',24)}
+ // smoky tendrils
+ for(let k=0;k<4;k++){const a=time*1.3+e.phase+k*Math.PI/2;ctx.strokeStyle='#26213eaa';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(Math.cos(a)*7,Math.sin(a)*7);ctx.quadraticCurveTo(Math.cos(a+.5)*20,Math.sin(a+.5)*18+4,Math.cos(a+.9)*17,Math.sin(a+.9)*20);ctx.stroke()}
+ const body=ctx.createRadialGradient(-5,-9,2,0,1,23);body.addColorStop(0,'#55456f');body.addColorStop(.6,'#28223f');body.addColorStop(1,'#101525');
+ ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-13,8);ctx.quadraticCurveTo(-22,-8,-11,-19);ctx.quadraticCurveTo(0,-29,12,-17);ctx.quadraticCurveTo(22,-5,13,9);ctx.quadraticCurveTo(7,22,0,14);ctx.quadraticCurveTo(-8,23,-13,8);ctx.fill();
+ ctx.strokeStyle='#9d7db5';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-10,-10);ctx.quadraticCurveTo(-1,-20,9,-11);ctx.stroke();
+ circle(-5,-3,3.1,alert?'#e6a7ff':'#a7e8ff',9);circle(6,-3,3.1,alert?'#e6a7ff':'#a7e8ff',9);
+ ctx.fillStyle='#e8c8ff';ctx.beginPath();ctx.moveTo(-7,5);ctx.quadraticCurveTo(0,10,7,5);ctx.strokeStyle='#b28cc8';ctx.stroke();
+ ctx.restore();
+}
+
+function draw(){
+ const camX=clamp(player.x-W/2,0,WORLD.w-W),camY=clamp(player.y-H/2,0,WORLD.h-H);
+ ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#183b47');g.addColorStop(1,'#1d3b3d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(-camX,-camY);
+ for(let r=0;r<4;r++){const x=(r%2)*1250,y=Math.floor(r/2)*875;const gr=ctx.createLinearGradient(x,y,x+1250,y+875);gr.addColorStop(0,regions[r].color[0]);gr.addColorStop(1,regions[r].color[1]);ctx.fillStyle=gr;ctx.fillRect(x,y,1250,875);
+  ctx.fillStyle='#ffffff08';for(let i=0;i<8;i++){ctx.beginPath();ctx.ellipse(x+randSeed(i*71+r)*1250,y+randSeed(i*31+r+9)*875,100,55,i,0,Math.PI*2);ctx.fill()}
+  ctx.strokeStyle='#ffffff16';ctx.lineWidth=4;ctx.strokeRect(x+8,y+8,1234,859);
+  ctx.fillStyle='#ffffff18';ctx.font='900 25px system-ui';ctx.fillText(regions[r].name,x+34,y+48);
+ }
+
+ // Winding ancient paths, painted in several soft layers.
+ for(let r=0;r<4;r++){
+  const ox=(r%2)*1250, oy=Math.floor(r/2)*875;
+  ctx.save();
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(ox+115,oy+770);ctx.bezierCurveTo(ox+350,oy+690,ox+420,oy+520,ox+610,oy+445);ctx.bezierCurveTo(ox+810,oy+365,ox+780,oy+180,ox+1080,oy+90);
+  ctx.strokeStyle='#102a2b88';ctx.lineWidth=118;ctx.stroke();
+  ctx.strokeStyle='#b6a18a';ctx.lineWidth=94;ctx.stroke();
+  ctx.strokeStyle='#d5c3a0';ctx.lineWidth=82;ctx.stroke();
+  ctx.strokeStyle='#f4e3bd28';ctx.lineWidth=3;ctx.setLineDash([5,18]);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#6d5b4a66';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ox+115,oy+770);ctx.bezierCurveTo(ox+350,oy+690,ox+420,oy+520,ox+610,oy+445);ctx.bezierCurveTo(ox+810,oy+365,ox+780,oy+180,ox+1080,oy+90);ctx.stroke();
+  // stone joints across the trail
+  for(let k=0;k<15;k++){
+   const t=k/14, px=ox+120+900*t, py=oy+750-650*t+Math.sin(t*6)*70;
+   ctx.strokeStyle='#806e6380';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-23,py-8);ctx.lineTo(px+22,py+8);ctx.stroke();
+  }
+  ctx.restore();
+ }
+
+ // Uneven cobblestone insets, worn edges, cracks and moss between path stones.
+ for(let r=0;r<4;r++){
+  const ox=(r%2)*1250,oy=Math.floor(r/2)*875;
+  for(let k=0;k<74;k++){
+   const t=(k+.35)/74;
+   const bx=ox+115+(350*t)+(190*Math.sin(t*Math.PI*1.3));
+   const by=oy+770-650*t+Math.sin(t*6)*70;
+   const side=(randSeed(k*17+r*91)-.5)*54,along=(randSeed(k*29+r*37)-.5)*18;
+   const x=bx+side,y=by+along,sz=5+randSeed(k*41+r*7)*8;
+   ctx.save();ctx.translate(x,y);ctx.rotate((randSeed(k*13+r*3)-.5)*.8);
+   ctx.fillStyle='#594d4388';ctx.beginPath();ctx.ellipse(1,2,sz*1.35,sz*.75,0,0,Math.PI*2);ctx.fill();
+   const stone=ctx.createLinearGradient(-sz,-sz,sz,sz);stone.addColorStop(0,k%3===0?'#d6c6a8':'#c0b397');stone.addColorStop(1,k%4===0?'#897d70':'#9d927f');
+   ctx.fillStyle=stone;ctx.beginPath();ctx.moveTo(-sz,-sz*.45);ctx.lineTo(-sz*.35,-sz*.8);ctx.lineTo(sz*.85,-sz*.5);ctx.lineTo(sz,sz*.25);ctx.lineTo(sz*.35,sz*.7);ctx.lineTo(-sz*.8,sz*.55);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#eee0c288';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-sz*.55,-sz*.3);ctx.lineTo(sz*.35,-sz*.55);ctx.stroke();
+   if(k%5===0){ctx.strokeStyle='#557a55';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-sz*.2,sz*.45);ctx.lineTo(0,sz*.15);ctx.lineTo(sz*.2,sz*.38);ctx.stroke()}
+   ctx.restore();
+  }
+ }
+ drawTexturedFloor();
+
+ // Fern-like undergrowth, moss stones and glowing mushrooms.
+ for(let i=0;i<150;i++){
+  const r=i%4, ox=(r%2)*1250, oy=Math.floor(r/2)*875;
+  const x=ox+24+randSeed(i*17+41)*1200, y=oy+30+randSeed(i*31+73)*820;
+  const hue=regions[r].name.includes('EMBER')? '#a66b4b' : regions[r].name.includes('MARSH')?'#4f8790':'#4c916c';
+  ctx.save();ctx.translate(x,y);ctx.rotate(randSeed(i*9)*6.28);
+  ctx.fillStyle='#0a242b55';ctx.beginPath();ctx.ellipse(2,5,12,5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=hue;
+  for(let q=0;q<3;q++){ctx.beginPath();ctx.ellipse((q-1)*5,-q*2,3,10,(q-1)*.55,0,Math.PI*2);ctx.fill()}
+  if(i%13===0){circle(0,-7,3,'#b7f4dc',9);circle(0,-10,2,'#fff1c1',5)}
+  if(i%7===0){ctx.fillStyle='#89958a';ctx.beginPath();ctx.ellipse(9,2,8,5,.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c2c7a8';ctx.beginPath();ctx.ellipse(8,0,5,2,.2,0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+ }
+ // Large layered trees with trunks, roots and highlighted leaf clusters.
+ for(let i=0;i<42;i++){
+  const r=i%4, ox=(r%2)*1250, oy=Math.floor(r/2)*875;
+  const x=ox+45+randSeed(i*61+5)*1160, y=oy+45+randSeed(i*43+2)*785;
+  const nearPath=Math.abs((y-(oy+750-(x-ox)*.68)))<100;
+  if(nearPath) continue;
+  const size=22+randSeed(i*23+1)*28;
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#081b20a8';ctx.beginPath();ctx.ellipse(5,12,size*.9,size*.38,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#684b3d';ctx.lineWidth=Math.max(5,size*.23);ctx.beginPath();ctx.moveTo(0,14);ctx.lineTo(-3,-size*.45);ctx.stroke();
+  ctx.strokeStyle='#a47a59';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-2,5);ctx.lineTo(-4,-size*.4);ctx.stroke();
+  const leaf=ctx.createRadialGradient(-size*.3,-size*.4,2,0,0,size*1.2);
+  leaf.addColorStop(0,'#78a77b');leaf.addColorStop(.5,'#28654f');leaf.addColorStop(1,'#123b38');
+  ctx.fillStyle=leaf;
+  for(let q=0;q<5;q++){ctx.beginPath();ctx.ellipse((q-2)*size*.28,-size*.48+Math.abs(q-2)*3,size*.48,size*.42,(q-2)*.16,0,Math.PI*2);ctx.fill()}
+  ctx.fillStyle='#d7f3bd22';ctx.beginPath();ctx.ellipse(-size*.22,-size*.7,size*.24,size*.12,-.4,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
+
+
+
+ // Dark overlapping canopy silhouettes at the far edges frame the clearing.
+ for(let r=0;r<4;r++){
+  const ox=(r%2)*1250,oy=Math.floor(r/2)*875;
+  for(let k=0;k<18;k++){
+   const edge=k%4,px=edge===0?ox+randSeed(k*17+r)*1250:edge===1?ox+randSeed(k*23+r)*1250:edge===2?ox+randSeed(k*31+r)*110:ox+1140+randSeed(k*37+r)*110;
+   const py=edge<2?(edge===0?oy+randSeed(k*43+r)*100:oy+775+randSeed(k*47+r)*100):oy+randSeed(k*53+r)*875;
+   const radius=24+randSeed(k*59+r)*30;
+   const shade=ctx.createRadialGradient(px-radius*.3,py-radius*.3,2,px,py,radius);
+   shade.addColorStop(0,['#315b49','#31596a','#65463d','#51466d'][r]+'dd');shade.addColorStop(1,'#081820');
+   ctx.fillStyle=shade;ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();
+   for(let n=0;n<9;n++){
+    const a=n*2.4,rr=radius*(.35+(n%3)*.13),lx=px+Math.cos(a)*rr,ly=py+Math.sin(a)*rr;
+    ctx.fillStyle=['#456e50','#315e4d','#254b45'][n%3]+'aa';ctx.beginPath();ctx.ellipse(lx,ly,8,5,a,0,Math.PI*2);ctx.fill();
+   }
+  }
+ }
+
+ // Atmospheric light shafts and fireflies, softly animated above the forest floor.
+ for(let i=0;i<7;i++){
+  const bx=(i*197+Math.sin(time*.18+i)*28)%W, by=(i*83)%H;
+  const beam=ctx.createLinearGradient(bx,0,bx+90,H*.72);
+  beam.addColorStop(0,'rgba(255,230,174,0)');
+  beam.addColorStop(.45,'rgba(255,230,174,.035)');
+  beam.addColorStop(1,'rgba(255,230,174,0)');
+  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(bx-20,0);ctx.lineTo(bx+35,0);ctx.lineTo(bx+150,H*.78);ctx.lineTo(bx+30,H*.78);ctx.fill();
+ }
+ for(let i=0;i<26;i++){
+  const fx=(randSeed(i*83+2)*W+Math.sin(time*.45+i)*16+W)%W;
+  const fy=(randSeed(i*47+8)*H+Math.cos(time*.38+i)*12+H)%H;
+  const pulse=.35+.45*(.5+.5*Math.sin(time*2+i*1.7));
+  circle(fx,fy,1.4+pulse,'rgba(255,231,153,.72)',7);
+ }
+ // Gentle pools of warm light near the player create a more painterly, layered scene.
+ const glow=ctx.createRadialGradient(W*.5,H*.52,8,W*.5,H*.52,Math.min(W,H)*.52);
+ glow.addColorStop(0,'rgba(255,214,143,.10)');glow.addColorStop(.55,'rgba(255,205,137,.025)');glow.addColorStop(1,'rgba(5,9,22,.22)');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+
+ // Fine ground grain, scattered leaf litter, and region-specific plant silhouettes.
+ for(let i=0;i<260;i++){
+  const rr=i%4, ox=(rr%2)*1250, oy=Math.floor(rr/2)*875;
+  const x=ox+randSeed(i*91+11)*1240,y=oy+randSeed(i*37+19)*865;
+  const v=randSeed(i*13+4);
+  ctx.save();ctx.translate(x,y);ctx.rotate(v*6.28);
+  if(rr===0){ctx.strokeStyle='#a4c58a55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,5);ctx.quadraticCurveTo(-6,-2,-3,-9);ctx.moveTo(0,5);ctx.quadraticCurveTo(7,-2,5,-8);ctx.stroke()}
+  else if(rr===1){ctx.fillStyle='#7eb2b355';ctx.beginPath();ctx.ellipse(0,0,7,3,.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b4d6ce55';ctx.stroke()}
+  else if(rr===2){ctx.fillStyle='#b47a4b55';ctx.beginPath();ctx.ellipse(0,0,6,3,v,0,Math.PI*2);ctx.fill()}
+  else {ctx.strokeStyle='#a99bd655';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,5);ctx.lineTo(-3,-4);ctx.moveTo(0,5);ctx.lineTo(4,-5);ctx.stroke()}
+  ctx.restore();
+ }
+ // Small flowering shrubs add readable color and scale around the paths.
+ for(let i=0;i<48;i++){
+  const rr=i%4,ox=(rr%2)*1250,oy=Math.floor(rr/2)*875;
+  const x=ox+randSeed(i*71+22)*1200+25,y=oy+randSeed(i*53+9)*820+25;
+  leafCluster(x,y,0.75+randSeed(i*9)*.45,rr,i*.3);
+  if(i%3===0){circle(x-4,y-6,2.5,rr===1?'#b6e6ff':'#e9b5dc',5);circle(x+5,y-2,2,'#fff0c4',4)}
+ }
+
+ for(const f of flowers){const a=.2+.35*Math.sin(time*2+f.phase);ctx.fillStyle=`hsla(${f.h},70%,78%,${a})`;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}
+ for(const t of trees){drawDetailedTree(t,camX,camY)}
+ for(const p of resources)if(!p.taken){const col=p.type==='petal'?'#ffb8d5':p.type==='wood'?'#d7b17c':'#9de4ff';circle(p.x,p.y,10,col+'33',8);circle(p.x,p.y+Math.sin(time*3+p.phase)*2,4,col,7)}
+ for(const w of wisps)if(!w.got){const bob=Math.sin(time*2.5+w.phase)*5;circle(w.x,w.y+bob,17,'#8fffd522',22);circle(w.x,w.y+bob,8,'#c8ffe9',18);circle(w.x-3,w.y-3+bob,2,'#fff',4)}
+ for(const n of npcs){if(n.helped)continue;circle(n.x,n.y+Math.sin(time*2+n.phase)*3,16,'#ffd99a55',12);circle(n.x,n.y,10,'#e7c18d',3);circle(n.x-3,n.y-2,2,'#25394a');circle(n.x+3,n.y-2,2,'#25394a')}
+ for(let r=0;r<4;r++){const x=(r%2)*1250+625,y=Math.floor(r/2)*875+430;circle(x,y,38,data.altar[r]?'#ffe89b55':'#9bc4d022',20);circle(x,y,15,data.altar[r]?'#ffe9a6':'#647d8d',12);ctx.strokeStyle=data.altar[r]?'#fff0b8':'#a7c5c455';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,28,0,Math.PI*2);ctx.stroke()}
+ for(const p of portals){circle(p.x,p.y,24,'#9debd733',15);ctx.strokeStyle=regionUnlocked((p.region+1)%4)?'#baffdf':'#ffffff44';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,18+Math.sin(time*3)*3,0,Math.PI*2);ctx.stroke()}
+ for(const e of shadows){if(e.region!==currentRegion()||e.defeated)continue;drawShadowMonster(e)}
+ drawHero();
+ if(player.pulse>0){const rad=(.5-player.pulse)/.5*(175+data.upgrades.pulse*20);ctx.strokeStyle=`rgba(255,235,165,${player.pulse/.5})`;ctx.lineWidth=5;ctx.beginPath();ctx.arc(player.x,player.y,rad,0,Math.PI*2);ctx.stroke()}
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);circle(p.x,p.y,p.size,p.color,8)}ctx.globalAlpha=1;
+ ctx.restore();
+
+ // Region-aware atmosphere: cool marsh mist, ember warmth, starlit violet haze.
+ const regionNow=currentRegion();
+ const tint=['rgba(44,105,72,.07)','rgba(79,135,177,.12)','rgba(190,91,55,.10)','rgba(111,91,184,.12)'][regionNow];
+ ctx.fillStyle=tint;ctx.fillRect(0,0,W,H);
+ const mist=ctx.createLinearGradient(0,H*.35,0,H);
+ mist.addColorStop(0,'rgba(220,232,239,0)');mist.addColorStop(.75,regionNow===1?'rgba(148,192,215,.075)':'rgba(185,211,187,.035)');mist.addColorStop(1,'rgba(14,22,32,.14)');
+ ctx.fillStyle=mist;ctx.fillRect(0,0,W,H);
+ // A subtle animated canopy shadow frames the playfield like a forest clearing.
+ const edge=ctx.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.22,W*.5,H*.48,Math.max(W,H)*.76);
+ edge.addColorStop(0,'rgba(0,0,0,0)');edge.addColorStop(.72,'rgba(5,10,19,.08)');edge.addColorStop(1,'rgba(4,8,17,.42)');
+ ctx.fillStyle=edge;ctx.fillRect(0,0,W,H);
+
+ // compass markers for current region
+ const r=currentRegion(),altar={x:(r%2)*1250+625,y:Math.floor(r/2)*875+430};const sx=altar.x-camX,sy=altar.y-camY;
+ if(sx<25||sx>W-25||sy<25||sy>H-25){ctx.fillStyle='#fff0b5';ctx.font='bold 20px system-ui';ctx.fillText('✦',clamp(sx,20,W-25),clamp(sy,25,H-20))}
+}
+function frame(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;if(active)update(dt);ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));draw();ctx.restore();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function openMenu(which='journal'){active=false;tab=which;$('menu').classList.remove('hidden');renderMenu()}
+function renderMenu(){
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const titles={journal:'JOURNAL',map:'WORLD ATLAS',upgrade:'TALENT SHRINE',craft:'WORKBENCH',shop:'GROVE MERCHANT',quest:'QUEST BOARD',campaign:'THE GROVE CHRONICLE'};
+ const subtitles={journal:'A record of your journey',map:'Discover the four regions of the Grove',upgrade:'Shape Luma into a stronger explorer',craft:'Turn gathered materials into useful tools',shop:'Spend your gathered materials wisely',quest:'Small acts can restore a whole forest',campaign:'A main destination, many ways to get there'};
+ $('menuTitle').textContent=titles[tab];$('menuLead').textContent=subtitles[tab];
+ $('resourceStrip').innerHTML=`<span>✧ <b>${data.essence}</b><small>ESSENCE</small></span><span>✿ <b>${data.petals}</b><small>PETALS</small></span><span>◈ <b>${data.crystal}</b><small>CRYSTAL</small></span><span>▧ <b>${data.wood}</b><small>WOOD</small></span><span>🛡 <b>${data.crafted.ward}</b><small>WARD</small></span>`;
+ const c=$('menuContent');c.className='menuBody';c.innerHTML='';
+ const total=data.wisps.reduce((a,b)=>a+b,0);
+ const add=(cls,html)=>{const el=document.createElement('div');el.className=cls;el.innerHTML=html;c.append(el);return el};
+ if(tab==='journal'){
+  add('heroPanel',`<div class="symbol">✦</div><h3>The Grove remembers you</h3><p>Your journey is slowly bringing colour back to a fading world. Keep exploring, gathering, and helping the forest folk.</p>`);
+  add('metricGrid',`<div class="metric"><strong>Lv.${data.level}</strong><small>EXPLORER</small></div><div class="metric"><strong>${total}/28</strong><small>WISPS FOUND</small></div><div class="metric"><strong>${data.altar.filter(Boolean).length}/4</strong><small>ALTARS</small></div><div class="metric"><strong>${data.npcsHelped}/4</strong><small>FRIENDS HELPED</small></div>`);
+  add('pageGrid',`<div class="featureCard"><span class="ico">🎒</span><b>Satchel</b><small>✧ ${data.essence} Essence<br>✿ ${data.petals} Petals<br>◇ ${data.crystal} Crystals<br>▧ ${data.wood} Wood</small></div><div class="featureCard"><span class="ico">🕯️</span><b>Current chapter</b><small>${regions[currentRegion()].name}<br>${regions[currentRegion()].desc}</small></div>`);
+ }else if(tab==='map'){
+  regions.forEach((r,i)=>{const unlocked=regionUnlocked(i),here=currentRegion()===i;const el=add('regionCard'+(!unlocked?' locked':''),`<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:21px">${['🌿','🌙','🔥','✦'][i]}</span><small style="color:#d9f4e8">${unlocked?(here?'YOU ARE HERE':'UNLOCKED'):'🔒 LOCKED'}</small></div><h3>${r.name}</h3><p>${r.desc}<br>Wisps ${data.wisps[i]}/7 · ${data.altar[i]?'Altar restored':'Altar dormant'}</p><button ${(!unlocked||here)?'disabled':''}>${here?'CURRENT REGION':unlocked?'TRAVEL THERE':'FIND '+r.need+' WISPS'}</button>`);
+   const btn=el.querySelector('button');btn.onclick=()=>{player.x=(i%2)*1250+160;player.y=Math.floor(i/2)*875+160;updateHud();renderMenu();toast(`Travelling to ${r.name}`)};
+  });
+ }else if(tab==='upgrade'){
+  const ups=[['speed','👟','Swift Steps','Move faster through the Grove.','Movement speed +12%',5],['pulse','✨','Wider Pulse','Push back shadows from farther away.','Range +20 · shorter cooldown',7],['heart','💗','Extra Heart','Grow your maximum vitality.','Maximum heart +1',9],['lantern','🏮','Bright Lantern','A brighter lantern reveals more of the world.','Lantern mastery · bonus XP',8]];
+  ups.forEach(([id,ico,n,d,effect,cost])=>{const lv=data.upgrades[id],price=cost+lv*cost;const el=add('upgradeCard',`<div class="upIcon">${ico}</div><div class="details"><b>${n} <span style="color:#ffe6a5">Lv.${lv}/4</span></b><small>${d}<br>${effect}<br><span style="color:#ffe3a0">Next: ${price} Essence</span></small></div><button ${data.essence<price||lv>=4?'disabled':''}>${lv>=4?'MAXED':'UPGRADE'}</button>`);
+   el.querySelector('button').onclick=()=>{if(data.essence<price||lv>=4)return;data.essence-=price;data.upgrades[id]++;if(id==='speed')player.speed+=22;if(id==='heart'){player.maxHp++;player.hp=player.maxHp}if(id==='lantern')addXp(10);updateHud();renderMenu();sound(600,.15);};
+  });
+ }else if(tab==='craft'){
+  const recipes=[['potion','🧪','Glow Potion','Restore 2 hearts instantly.','4 Petals + 2 Essence',data.petals>=4&&data.essence>=2,()=>{data.petals-=4;data.essence-=2;data.crafted.potion++}],['ward','🛡️','Grove Ward','A protective charm for a dangerous journey.','3 Wood + 3 Crystals',data.wood>=3&&data.crystal>=3,()=>{data.wood-=3;data.crystal-=3;data.crafted.ward++}]];
+  recipes.forEach(([id,ico,n,d,cost,can,fn])=>{const el=add('craftCard',`<div class="upIcon">${ico}</div><div class="details"><b>${n} · Owned ${data.crafted[id]}</b><small>${d}<br><span style="color:#ffe3a0">${cost}</span></small></div><button ${can?'':'disabled'}>CRAFT</button>`);el.querySelector('button').onclick=()=>{fn();updateHud();renderMenu();toast(`${n} crafted!`);sound(520,.15)}});
+  const use=add('craftCard',`<div class="upIcon">💚</div><div class="details"><b>Use Glow Potion</b><small>Restore 2 hearts · ${data.crafted.potion} in satchel</small></div><button ${data.crafted.potion>0&&player.hp<player.maxHp?'':'disabled'}>USE</button>`);
+  use.querySelector('button').onclick=()=>{data.crafted.potion--;player.hp=Math.min(player.maxHp,player.hp+2);updateHud();renderMenu();toast('A little warmth returns.');};
+ 
+ }else if(tab==='shop'){
+  add('heroPanel',`<div class="symbol">⚒</div><h3>Keeper's Supply</h3><p>Useful supplies for the paths ahead. Materials are shared with your crafting satchel.</p>`);
+  const goods=[
+   ['🧪','Glow Potion','Restore up to 2 hearts.','3 Petals · 2 Essence',data.petals>=3&&data.essence>=2,()=>{data.petals-=3;data.essence-=2;data.crafted.potion++},`Owned: ${data.crafted.potion}`],
+   ['🛡️','Grove Ward','Absorbs the next shadow hit automatically.','2 Wood · 2 Crystals',data.wood>=2&&data.crystal>=2,()=>{data.wood-=2;data.crystal-=2;data.crafted.ward++},`Owned: ${data.crafted.ward}`],
+   ['💗','Heart Dew','Restore all vitality immediately.','5 Petals · 5 Essence',data.petals>=5&&data.essence>=5&&player.hp<player.maxHp,()=>{data.petals-=5;data.essence-=5;player.hp=player.maxHp},`Vitality: ${player.hp}/${player.maxHp}`]
+  ];
+  goods.forEach(([ico,n,d,cost,can,fn,owned])=>{const el=add('craftCard',`<div class="upIcon">${ico}</div><div class="details"><b>${n}</b><small>${d}<br><span style="color:#ffe3a0">${cost}</span><br>${owned}</small></div><button ${can?'':'disabled'}>BUY</button>`);el.querySelector('button').onclick=()=>{if(!can)return;fn();updateHud();renderMenu();toast(`${n} acquired!`);sound(620,.16)}});
+  add('featureCard',`<b>Field note</b><small>Pulse can banish a Shadow if it is already stunned and you are close enough. A successful hunt grants Essence and experience. Grove Wards protect you automatically.</small>`);
+
+}else if(tab==='campaign'){
+  const totalWisps=data.wisps.reduce((a,b)=>a+b,0),altars=data.altar.filter(Boolean).length;
+  const friends=data.npcsHelped,hunts=data.shadowsBanished||0;
+  const side=[
+   {id:'wisps',icon:'✧',name:'Gather forgotten lights',desc:`Find wisps anywhere in the Grove · ${totalWisps}/28`,progress:totalWisps,goal:28},
+   {id:'friends',icon:'☘',name:'Help the forest folk',desc:`Help inhabitants in any region · ${friends}/4`,progress:friends,goal:4},
+   {id:'hunts',icon:'⚔',name:'Banish the Shadows',desc:`Banish Shadows wherever you choose · ${hunts}`,progress:hunts,goal:12},
+   {id:'altars',icon:'⛩',name:'Restore the ancient altars',desc:`Restore altars in any unlocked region · ${altars}/4`,progress:altars,goal:4}
+  ];
+  add('heroPanel',`<div class="symbol">✦</div><h3>${altars===4?'The Grove is ready to bloom':'The Heart of the Grove is calling'}</h3><p>Your long-term purpose is to restore the four ancient altars and uncover what is sleeping at the heart of the forest. There is no required order for your activities: explore, gather, craft, help people, hunt Shadows, or improve your gear whenever you like.</p>`);
+  add('metricGrid',`<div class="metric"><strong>${altars}/4</strong><small>ALTARS RESTORED</small></div><div class="metric"><strong>${totalWisps}/28</strong><small>WISPS FOUND</small></div><div class="metric"><strong>${friends}/4</strong><small>FRIENDS HELPED</small></div><div class="metric"><strong>${hunts}</strong><small>SHADOWS BANISHED</small></div>`);
+  add('featureCard',`<b>MAIN DESTINATION · Restore the Heart</b><small>Restore all four regional altars. Each altar is a major milestone. The campaign tracks your progress, but does not dictate how you prepare or what you do between milestones.</small><div class="progressTrack"><i style="width:${altars/4*100}%"></i></div><small>${altars} of 4 altars restored</small>`);
+  add('sectionTitle',`<b>Choose your current focus</b><small>This is a reminder, not a restriction. You can change it at any time.</small>`);
+  side.forEach(o=>{
+   const el=add('questCard',`<span class="questIcon">${o.icon}</span><div style="flex:1"><b>${o.name}</b><small>${o.desc}</small><div class="progressTrack"><i style="width:${Math.min(100,o.progress/o.goal*100)}%"></i></div></div><button ${data.focus===o.id?'disabled':''}>${data.focus===o.id?'FOCUS':'SET'}</button>`);
+   el.querySelector('button').onclick=()=>{data.focus=o.id;renderMenu();toast(`Focus set: ${o.name}`);saveSilent()};
+  });
+  add('featureCard',`<b>Open-ended progression</b><small>Prepare in your own way: gather materials for upgrades, restore altars, help inhabitants, hunt Shadows for Essence, craft supplies, or simply explore. Your campaign milestones remain visible while your route stays yours.</small>`);
+}else if(tab==='quest'){
+  const quests=[['✧','The Lost Light',`${total}/28 wisps found. Each one restores a little of the Grove's memory.`,total===28],['⛩','Restore the Altars',`${data.altar.filter(Boolean).length}/4 restored. Each altar asks for 10 Essence and 3 Crystals.`,data.altar.every(Boolean)],['☘','A Helping Hand',`${data.npcsHelped}/4 forest folk helped. Bring each one 3 Petals and 2 Wood.`,data.npcsHelped===4],['🧭','Beyond the Familiar',`${regions.filter((r,i)=>regionUnlocked(i)).length}/4 regions unlocked. Find wisps to open new paths.`,regions.every((r,i)=>regionUnlocked(i))]];
+  quests.forEach(([ico,n,d,done])=>add('questCard',`<span class="questIcon">${ico}</span><div style="flex:1"><b>${n}</b><small>${d}</small></div><span class="questState">${done?'✓ DONE':'IN PROGRESS'}</span>`));
+  const rr=currentRegion(),progress=data.banishedByRegion[rr]||0,claimed=!!data.bountyClaimed[rr],ready=progress>=3&&!claimed;
+  const bounty=add('questCard',`<span class="questIcon">⚔️</span><div style="flex:1"><b>Shadow Bounty · ${regions[rr].name}</b><small>Banish 3 Shadows in this region. Progress: ${Math.min(3,progress)}/3.<br>Reward: 12 Essence + 1 Crystal.</small></div><button ${ready?'':'disabled'}>${claimed?'CLAIMED':ready?'CLAIM':'HUNT'}</button>`);
+  bounty.querySelector('button').onclick=()=>{if(!ready)return;data.bountyClaimed[rr]=true;data.essence+=12;data.crystal++;addXp(30);updateHud();renderMenu();toast('Bounty complete · +12 Essence, +1 Crystal!');sound(760,.24)};
+
+ }
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderMenu()});
+$('start').onclick=()=>{$('intro').classList.add('hidden');setup(true);active=true;if(!muted)startAmbient();sound(440,.2);};
+$('continue').onclick=()=>{$('intro').classList.add('hidden');if(!load())setup(true);else setup(false);active=true;if(!muted)startAmbient();toast('Selamat datang kembali!')};
+$('menuBtn').onclick=()=>openMenu();$('closeMenu').onclick=()=>{$('menu').classList.add('hidden');active=true};$('saveBtn').onclick=save;
+$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();dash()});$('pulseBtn').addEventListener('pointerdown',e=>{e.preventDefault();pulse()});
+
+async function toggleFullscreen(){
+ const root=document.documentElement;
+ try{
+  const exit=document.fullscreenElement||document.webkitFullscreenElement;
+  if(exit){
+   if(document.exitFullscreen) await document.exitFullscreen();
+   else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+   $('fullscreen').textContent='⛶ FULL';
+   return;
+  }
+  const request=root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen;
+  if(request){
+   const result=request.call(root);
+   if(result&&result.then) await result;
+   $('fullscreen').textContent='⛶ EXIT';
+   try{if(screen.orientation&&screen.orientation.lock) await screen.orientation.lock('landscape')}catch(e){}
+  }else{
+   toast('Fullscreen tidak didukung di mode buka-file ini. Coba Chrome → menu ⋮ → Tambahkan ke layar utama, lalu buka ikon LUMA.');
+  }
+ }catch(e){
+  toast('Browser menolak fullscreen. Buka lewat Chrome, lalu Tambahkan ke layar utama untuk mode layar penuh.');
+ }
+}
+$('fullscreen').onclick=toggleFullscreen;
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'⛶ EXIT':'⛶ FULL'});
+document.addEventListener('webkitfullscreenchange',()=>{$('fullscreen').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'⛶ EXIT':'⛶ FULL'});
+
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♫ OFF':'♫ ON';if(muted)stopAmbient();else{startAmbient();sound(600,.1)}};
+$('keepGoing').onclick=()=>{$('ending').classList.add('hidden');active=true;if(!muted)startAmbient()};
+addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.key===' '||e.key==='Shift')dash();if(e.key==='e'||e.key==='E')interact();if(e.key==='Escape'){if(!$('menu').classList.contains('hidden')){$('menu').classList.add('hidden');active=true}else if(active)openMenu()}});
+addEventListener('keyup',e=>keys[e.key]=false);
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&active){joy={x:0,y:0,ox:e.clientX,oy:e.clientY};canvas.setPointerCapture(e.pointerId)}});
+canvas.addEventListener('pointermove',e=>{if(joy){const dx=e.clientX-joy.ox,dy=e.clientY-joy.oy,m=Math.hypot(dx,dy)||1;joy.x=dx/Math.max(38,m)*Math.min(1,m/38);joy.y=dy/Math.max(38,m)*Math.min(1,m/38)}});
+canvas.addEventListener('pointerup',()=>joy=null);canvas.addEventListener('pointercancel',()=>joy=null);
+canvas.addEventListener('dblclick',interact);
+$('game').addEventListener('contextmenu',e=>e.preventDefault());
+let interactCooldown=0;setInterval(()=>{if(active){interactCooldown++;if(interactCooldown>=1){interactCooldown=0;/* E remains the explicit interaction */}}},1000);
+setInterval(()=>{if(active)try{localStorage.setItem('luma_grove_save_v2',JSON.stringify({data,player:{x:player.x,y:player.y,hp:player.hp},active:true}))}catch(e){}},12000);
+setup(true);
+})();
+</script>
+</body></html>
