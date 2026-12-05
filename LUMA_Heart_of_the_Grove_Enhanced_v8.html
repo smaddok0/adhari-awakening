@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101a29">
-<title>LUMA — Heart of the Grove: Awakening</title>
+<title>ADHARI — Awakening</title>
 <style>
 :root{--ink:#f5f7f3;--muted:#b9c9c4;--glass:rgba(14,27,39,.82);--line:#ffffff25;--mint:#9af2d1;--gold:#ffd98b;--pink:#ff9fca}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a29;color:var(--ink);font-family:Inter,ui-rounded,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
@@ -145,25 +145,25 @@ body{background:#171523}
 </head>
 <body>
 <canvas id="game"></canvas><div id="shade"></div>
-<div id="rotate">↻<br><br>Putar perangkat ke mode landscape untuk menjelajahi Grove.</div>
+<div id="rotate">↻<br><br>Putar perangkat ke mode landscape untuk menjelajahi Grove</div>
 <div class="hud" id="hud">
- <div class="top"><div class="brand">✦ <em>LUMA</em> / AWAKENING</div><div class="stats">
+ <div class="top"><div class="brand">✦ <em>ADHARI</em> / AWAKENING</div><div class="stats">
   <div class="pill" id="hp">♥ ♥ ♥</div><div class="pill">✧ <b id="essence">0</b></div><div class="pill">✿ <b id="petals">0</b></div><div class="pill">◈ <b id="crystal">0</b></div><div class="pill">▧ <b id="wood">0</b></div><button class="pill" id="fullscreen" style="color:#e9fff6;cursor:pointer">⛶ FULL</button><div class="pill" id="sound" style="cursor:pointer">♫ ON</div>
  </div></div>
- <div class="quest"><strong id="regionName">THE WHISPERING GROVE</strong><span id="questText">Temukan cahaya yang hilang</span><div class="bar"><i id="questBar"></i></div></div>
+ <div class="quest"><strong id="regionName">THE WHISPERING YASTI</strong><span id="questText">Temukan cahaya yang hilang</span><div class="bar"><i id="questBar"></i></div></div>
  <div class="bottom"><div class="hint" id="hint">Jelajahi, kumpulkan bahan, dan pulihkan altar.</div><div class="controls">
   <button class="action" id="menuBtn">☰<small>JOURNAL</small></button><button class="action" id="dashBtn">➤<small>DASH</small></button><button class="action" id="pulseBtn">✦<small>PULSE</small></button>
  </div></div>
 </div>
 <div id="toast"></div>
-<div class="overlay" id="intro"><div class="card"><div class="logo">LUMA</div><div class="sub">HEART OF THE GROVE · AWAKENING</div>
-<p>Hutan kuno kehilangan cahayanya. Kali ini, perjalananmu baru dimulai: jelajahi empat wilayah, temukan para wisp, kumpulkan bahan, buat peningkatan, bantu penghuni hutan, dan bangunkan kembali Heart of the Grove.</p>
+<div class="overlay" id="intro"><div class="card"><div class="logo">ADHARI</div><div class="sub">HEART OF THE YASTI · AWAKENING</div>
+<p>Hutan kuno kehilangan cahaya adhari. Kali ini, perjalananmu baru dimulai: jelajahi empat wilayah, temukan para wisp, kumpulkan bahan, buat peningkatan, bantu penghuni hutan(briyyan, rafdy,revans), dan bangunkan kembali Heart of the yasti.</p>
 <p><b>Kontrol:</b> WASD / tombol panah atau sentuh dan geser layar untuk bergerak. Dash untuk menghindar, Pulse untuk menenangkan shadow. Tekan ☰ untuk membuka jurnal, upgrade, dan peta.</p>
 <div class="rowbtn"><button class="start" id="start">MULAI PETUALANGAN ✦</button><button class="start secondary" id="continue">LANJUTKAN SAVE</button></div><p class="note">Progress tersimpan otomatis di perangkat ini · Mainkan dalam landscape</p></div></div>
-<div class="overlay hidden" id="menu"><div class="card menuCard"><h2 id="menuTitle">Journal</h2><p class="lead" id="menuLead">Catatan perjalananmu di Grove.</p><div class="resourceStrip" id="resourceStrip"></div><div class="tabs">
+<div class="overlay hidden" id="menu"><div class="card menuCard"><h2 id="menuTitle">Journal</h2><p class="lead" id="menuLead">Catatan perjalananmu di Yasti.</p><div class="resourceStrip" id="resourceStrip"></div><div class="tabs">
 <button class="tab active" data-tab="journal">Journal</button><button class="tab" data-tab="map">World</button><button class="tab" data-tab="upgrade">Upgrade</button><button class="tab" data-tab="craft">Craft</button><button class="tab" data-tab="shop">Shop</button><button class="tab" data-tab="quest">Quest</button><button class="tab" data-tab="campaign">Campaign</button></div><div class="list" id="menuContent"></div>
 <div class="rowbtn"><button class="start secondary" id="closeMenu">KEMBALI KE GAME</button><button class="start secondary" id="saveBtn">SIMPAN</button></div></div></div>
-<div class="overlay hidden" id="ending"><div class="card"><div class="logo">✦</div><div class="sub">THE GROVE REMEMBERS</div><p>Heart of the Grove kembali bersinar. Namun hutan masih menyimpan rahasia, tantangan, dan banyak hal untuk ditemukan. Petualanganmu belum harus berakhir.</p><button class="start" id="keepGoing">LANJUT JELAJAHI</button></div></div>
+<div class="overlay hidden" id="ending"><div class="card"><div class="logo">✦</div><div class="sub">THE YASTI REMEMBERS</div><p>Heart of the yasti kembali bersinar. Namun hutan masih menyimpan rahasia, tantangan, dan banyak hal untuk ditemukan. Petualanganmu belum harus berakhir.</p><button class="start" id="keepGoing">LANJUT JELAJAHI</button></div></div>
 <script>
 (()=>{
 'use strict';
@@ -614,7 +614,7 @@ function renderMenu(){
  const total=data.wisps.reduce((a,b)=>a+b,0);
  const add=(cls,html)=>{const el=document.createElement('div');el.className=cls;el.innerHTML=html;c.append(el);return el};
  if(tab==='journal'){
-  add('heroPanel',`<div class="symbol">✦</div><h3>The Grove remembers you</h3><p>Your journey is slowly bringing colour back to a fading world. Keep exploring, gathering, and helping the forest folk.</p>`);
+  add('heroPanel',`<div class="symbol">✦</div><h3>The Yasti remembers you</h3><p>Your journey is slowly bringing colour back to a fading world. Keep exploring, gathering, and helping the forest folk.</p>`);
   add('metricGrid',`<div class="metric"><strong>Lv.${data.level}</strong><small>EXPLORER</small></div><div class="metric"><strong>${total}/28</strong><small>WISPS FOUND</small></div><div class="metric"><strong>${data.altar.filter(Boolean).length}/4</strong><small>ALTARS</small></div><div class="metric"><strong>${data.npcsHelped}/4</strong><small>FRIENDS HELPED</small></div>`);
   add('pageGrid',`<div class="featureCard"><span class="ico">🎒</span><b>Satchel</b><small>✧ ${data.essence} Essence<br>✿ ${data.petals} Petals<br>◇ ${data.crystal} Crystals<br>▧ ${data.wood} Wood</small></div><div class="featureCard"><span class="ico">🕯️</span><b>Current chapter</b><small>${regions[currentRegion()].name}<br>${regions[currentRegion()].desc}</small></div>`);
  }else if(tab==='map'){
@@ -622,7 +622,7 @@ function renderMenu(){
    const btn=el.querySelector('button');btn.onclick=()=>{player.x=(i%2)*1250+160;player.y=Math.floor(i/2)*875+160;updateHud();renderMenu();toast(`Travelling to ${r.name}`)};
   });
  }else if(tab==='upgrade'){
-  const ups=[['speed','👟','Swift Steps','Move faster through the Grove.','Movement speed +12%',5],['pulse','✨','Wider Pulse','Push back shadows from farther away.','Range +20 · shorter cooldown',7],['heart','💗','Extra Heart','Grow your maximum vitality.','Maximum heart +1',9],['lantern','🏮','Bright Lantern','A brighter lantern reveals more of the world.','Lantern mastery · bonus XP',8]];
+  const ups=[['speed','👟','Swift Steps','Move faster through the Yasti.','Movement speed +12%',5],['pulse','✨','Wider Pulse','Push back shadows from farther away.','Range +20 · shorter cooldown',7],['heart','💗','Extra Heart','Grow your maximum vitality.','Maximum heart +1',9],['lantern','🏮','Bright Lantern','A brighter lantern reveals more of the world.','Lantern mastery · bonus XP',8]];
   ups.forEach(([id,ico,n,d,effect,cost])=>{const lv=data.upgrades[id],price=cost+lv*cost;const el=add('upgradeCard',`<div class="upIcon">${ico}</div><div class="details"><b>${n} <span style="color:#ffe6a5">Lv.${lv}/4</span></b><small>${d}<br>${effect}<br><span style="color:#ffe3a0">Next: ${price} Essence</span></small></div><button ${data.essence<price||lv>=4?'disabled':''}>${lv>=4?'MAXED':'UPGRADE'}</button>`);
    el.querySelector('button').onclick=()=>{if(data.essence<price||lv>=4)return;data.essence-=price;data.upgrades[id]++;if(id==='speed')player.speed+=22;if(id==='heart'){player.maxHp++;player.hp=player.maxHp}if(id==='lantern')addXp(10);updateHud();renderMenu();sound(600,.15);};
   });
