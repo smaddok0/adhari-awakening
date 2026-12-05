@@ -145,7 +145,7 @@ body{background:#171523}
 </head>
 <body>
 <canvas id="game"></canvas><div id="shade"></div>
-<div id="rotate">↻<br><br>Putar perangkat ke mode landscape untuk menjelajahi Grove</div>
+<div id="rotate">↻<br><br>Putar perangkat ke mode landscape untuk menjelajahi Yasti</div>
 <div class="hud" id="hud">
  <div class="top"><div class="brand">✦ <em>ADHARI</em> / AWAKENING</div><div class="stats">
   <div class="pill" id="hp">♥ ♥ ♥</div><div class="pill">✧ <b id="essence">0</b></div><div class="pill">✿ <b id="petals">0</b></div><div class="pill">◈ <b id="crystal">0</b></div><div class="pill">▧ <b id="wood">0</b></div><button class="pill" id="fullscreen" style="color:#e9fff6;cursor:pointer">⛶ FULL</button><div class="pill" id="sound" style="cursor:pointer">♫ ON</div>
@@ -171,7 +171,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight,DPR=1,active=false,muted=false,audio=null,last=0,time=0,shake=0,toastT=0,tab='journal';
 const WORLD={w:2500,h:1750},keys={},particles=[],flowers=[],trees=[],wisps=[],shadows=[],resources=[],npcs=[],portals=[];
 const regions=[
- {name:'WHISPERING GROVE',subtitle:'The beginning',x:0,y:0,color:['#1b4650','#286052'],need:0,desc:'Padang hijau tempat cahaya pertama bersembunyi.'},
+ {name:'WHISPERING YASTI',subtitle:'The beginning',x:0,y:0,color:['#1b4650','#286052'],need:0,desc:'Padang hijau tempat cahaya pertama bersembunyi.'},
  {name:'MOONLIT MARSH',subtitle:'The drowned garden',x:1,y:0,color:['#243d58','#3d5570'],need:5,desc:'Rawa biru dengan bunga bulan dan kristal.'},
  {name:'EMBER HOLLOW',subtitle:'The sleeping warmth',x:0,y:1,color:['#583d43','#765344'],need:10,desc:'Lembah hangat yang dipenuhi akar bara.'},
  {name:'STARFALL RIDGE',subtitle:'Where wishes sleep',x:1,y:1,color:['#343657','#55517b'],need:15,desc:'Punggung bukit tempat serpihan bintang jatuh.'}
